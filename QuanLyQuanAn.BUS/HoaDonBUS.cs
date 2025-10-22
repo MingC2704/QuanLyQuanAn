@@ -378,6 +378,37 @@ namespace QuanLyQuanAn.BUS
         }
 
         /// <summary>
+        /// Thanh toán hóa đơn với giảm giá
+        /// </summary>
+        public bool ThanhToanHoaDon(int maHoaDon, decimal giamGia, string phuongThucThanhToan)
+        {
+            try
+            {
+                if (maHoaDon <= 0)
+                    throw new Exception("Mã hóa đơn không hợp lệ");
+
+                if (giamGia < 0)
+                    throw new Exception("Giảm giá không được âm");
+
+                if (string.IsNullOrWhiteSpace(phuongThucThanhToan))
+                    throw new Exception("Phương thức thanh toán không được để trống");
+
+                // Áp dụng giảm giá nếu có
+                if (giamGia > 0)
+                {
+                    ApDungGiamGia(maHoaDon, giamGia, false);
+                }
+
+                // Thanh toán
+                return ThanhToan(maHoaDon, phuongThucThanhToan);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Lỗi nghiệp vụ - Thanh toán hóa đơn: " + ex.Message);
+            }
+        }
+
+        /// <summary>
         /// Lấy hóa đơn theo ngày
         /// </summary>
         public List<HoaDon> GetByDate(DateTime tuNgay, DateTime denNgay)
