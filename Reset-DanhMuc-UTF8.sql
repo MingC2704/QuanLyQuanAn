@@ -1,116 +1,133 @@
--- ================================================
--- XOA DANH MUC CU VA THEM DANH MUC MOI UTF-8
+﻿-- ================================================
+-- XÓA DANH MỤC CŨ VÀ THÊM DANH MỤC MỚI (UTF-8, CÓ KIỂM TRA)
 -- ================================================
 
-USE QuanLyQuanAnDB;
+USE QuanLyQuanAn;
 GO
 
-PRINT '========================================';
-PRINT 'XOA DANH MUC CU VA THEM MOI (UTF-8)';
-PRINT '========================================';
-PRINT '';
+PRINT N'========================================';
+PRINT N'XÓA DANH MỤC CŨ VÀ THÊM MỚI (UTF-8)';
+PRINT N'========================================';
+PRINT N'';
 
 -- ================================================
--- BUOC 1: Disable constraints
+-- KIỂM TRA SỰ TỒN TẠI CỦA BẢNG
 -- ================================================
-PRINT '[1/6] Disable constraints...';
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE name = N'MonAn' AND type = 'U')
+BEGIN
+    PRINT N'LỖI: Bảng [MonAn] không tồn tại trong cơ sở dữ liệu này!';
+    RETURN;
+END;
+
+IF NOT EXISTS (SELECT 1 FROM sys.objects WHERE name = N'DanhMuc' AND type = 'U')
+BEGIN
+    PRINT N'LỖI: Bảng [DanhMuc] không tồn tại trong cơ sở dữ liệu này!';
+    RETURN;
+END;
+
+PRINT N'→ Đã xác nhận có bảng MonAn và DanhMuc.';
+PRINT N'';
+
+-- ================================================
+-- BƯỚC 1: TẠM TẮT RÀNG BUỘC KHÓA NGOẠI
+-- ================================================
+PRINT N'[1/6] Tắt ràng buộc khóa ngoại...';
 
 ALTER TABLE MonAn NOCHECK CONSTRAINT ALL;
-GO
 
-PRINT '    Done!';
-PRINT '';
+PRINT N'    → Đã tắt ràng buộc.';
+PRINT N'';
 
 -- ================================================
--- BUOC 2: Cap nhat MonAn ve NULL
+-- BƯỚC 2: CẬP NHẬT MonAn.MaDanhMuc = NULL
 -- ================================================
-PRINT '[2/6] Set MonAn.MaDanhMuc = NULL...';
+PRINT N'[2/6] Đặt MonAn.MaDanhMuc = NULL...';
 
 UPDATE MonAn 
 SET MaDanhMuc = NULL
 WHERE MaDanhMuc IS NOT NULL;
 
-PRINT '    Updated ' + CAST(@@ROWCOUNT AS VARCHAR) + ' rows';
-PRINT '';
+PRINT N'    → Đã cập nhật ' + CAST(@@ROWCOUNT AS NVARCHAR(10)) + N' dòng.';
+PRINT N'';
 
 -- ================================================
--- BUOC 3: Xoa DanhMuc cu
+-- BƯỚC 3: XÓA DanhMuc CŨ
 -- ================================================
-PRINT '[3/6] Xoa DanhMuc cu...';
+PRINT N'[3/6] Xóa danh mục cũ...';
 
 DELETE FROM DanhMuc;
 
-PRINT '    Deleted ' + CAST(@@ROWCOUNT AS VARCHAR) + ' rows';
-PRINT '';
+PRINT N'    → Đã xóa ' + CAST(@@ROWCOUNT AS NVARCHAR(10)) + N' danh mục.';
+PRINT N'';
 
 -- ================================================
--- BUOC 4: Reset IDENTITY
+-- BƯỚC 4: RESET IDENTITY
 -- ================================================
-PRINT '[4/6] Reset IDENTITY...';
+PRINT N'[4/6] Reset IDENTITY...';
 
 DBCC CHECKIDENT ('DanhMuc', RESEED, 0);
 
-PRINT '    Done!';
-PRINT '';
+PRINT N'    → Đã reset IDENTITY.';
+PRINT N'';
 
 -- ================================================
--- BUOC 5: Them DanhMuc moi (TIENG VIET UTF-8)
+-- BƯỚC 5: THÊM DANH MỤC MỚI (UTF-8)
 -- ================================================
-PRINT '[5/6] Them DanhMuc moi...';
+PRINT N'[5/6] Thêm danh mục mới...';
 
--- Su dung N'' prefix cho Unicode
-INSERT INTO DanhMuc (TenDanhMuc) VALUES 
-(N'M�n Ch�nh'),
-(N'M�n Ph?'),
-(N'?? U?ng'),
-(N'Tr�ng Mi?ng');
+INSERT INTO DanhMuc (TenDanhMuc) VALUES
+(N'Món Chính'),
+(N'Món Phụ'),
+(N'Đồ Uống'),
+(N'Tráng Miệng'),
+(N'Ăn Vặt');
 
-PRINT '    Inserted ' + CAST(@@ROWCOUNT AS VARCHAR) + ' categories';
-PRINT '';
+PRINT N'    → Đã thêm ' + CAST(@@ROWCOUNT AS NVARCHAR(10)) + N' danh mục mới.';
+PRINT N'';
 
 -- ================================================
--- BUOC 6: Enable constraints
+-- BƯỚC 6: BẬT LẠI RÀNG BUỘC
 -- ================================================
-PRINT '[6/6] Enable constraints...';
+PRINT N'[6/6] Bật lại ràng buộc...';
 
 ALTER TABLE MonAn CHECK CONSTRAINT ALL;
-GO
 
-PRINT '    Done!';
-PRINT '';
+PRINT N'    → Đã bật lại ràng buộc.';
+PRINT N'';
 
 -- ================================================
--- KIEM TRA KET QUA
+-- KIỂM TRA KẾT QUẢ
 -- ================================================
-PRINT '========================================';
-PRINT 'KET QUA:';
-PRINT '========================================';
+PRINT N'========================================';
+PRINT N'KẾT QUẢ:';
+PRINT N'========================================';
 
 SELECT 
     MaDanhMuc,
     TenDanhMuc,
-    CONVERT(VARCHAR, MaDanhMuc) + ' - ' + TenDanhMuc AS [ID - Ten],
-    LEN(TenDanhMuc) AS [Do dai],
-    DATALENGTH(TenDanhMuc) AS [Bytes]
+    CONVERT(NVARCHAR(10), MaDanhMuc) + N' - ' + TenDanhMuc AS [Mã - Tên],
+    LEN(TenDanhMuc) AS [Độ dài],
+    DATALENGTH(TenDanhMuc) AS [Số byte]
 FROM DanhMuc
 ORDER BY MaDanhMuc;
 
-PRINT '';
-PRINT '========================================';
-PRINT 'HOAN THANH!';
-PRINT '========================================';
-PRINT '';
-PRINT 'Danh muc moi (Tieng Viet):';
-PRINT '  1 - Mon Chinh';
-PRINT '  2 - Mon Phu';
-PRINT '  3 - Do Uong';
-PRINT '  4 - Trang Mieng';
-PRINT '';
-PRINT 'Luu y:';
-PRINT '  - Dung N'' prefix cho Unicode';
-PRINT '  - TenDanhMuc phai la NVARCHAR';
-PRINT '  - Tat ca MonAn.MaDanhMuc = NULL';
-PRINT '  - Can cap nhat lai MonAn sau';
-PRINT '';
+PRINT N'';
+PRINT N'========================================';
+PRINT N'HOÀN THÀNH!';
+PRINT N'========================================';
+PRINT N'';
+PRINT N'Danh mục mới (Tiếng Việt chuẩn):';
+PRINT N'  1 - Món Chính';
+PRINT N'  2 - Món Phụ';
+PRINT N'  3 - Đồ Uống';
+PRINT N'  4 - Tráng Miệng';
+PRINT N'  5 - Ăn Vặt';
+PRINT N'';
+PRINT N'Lưu ý:';
+PRINT N'  • Dùng N''...'' để lưu Unicode.';
+PRINT N'  • Cột TenDanhMuc phải là NVARCHAR.';
+PRINT N'  • Tạm thời tất cả MonAn.MaDanhMuc = NULL.';
+PRINT N'  • Cần cập nhật lại MonAn sau khi hoàn tất.';
+PRINT N'';
 
 GO
